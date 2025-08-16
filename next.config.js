@@ -9,6 +9,12 @@ const nextConfig = {
   },
   // Ensure proper static generation
   trailingSlash: false,
+  // Internationalization
+  i18n: {
+    locales: ["en", "es", "fr", "de", "pt", "ja", "zh", "ko"],
+    defaultLocale: "en",
+    localeDetection: true,
+  },
 }
 
 module.exports = nextConfig

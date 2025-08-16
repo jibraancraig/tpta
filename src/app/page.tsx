@@ -1,16 +1,18 @@
 "use client"
 
 import { useAuth } from "@/contexts/AuthContext"
+import { useLanguage } from "@/contexts/LanguageContext"
 import { useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { Loader2 } from "lucide-react"
 
 export default function HomePage() {
   const { user, loading, error } = useAuth()
+  const { t } = useLanguage()
   const router = useRouter()
 
   // Debug logging
-  console.log('HomePage render:', { user, loading, error })
+  console.log("HomePage render:", { user, loading, error })
 
   useEffect(() => {
     if (!loading) {
@@ -42,14 +44,14 @@ export default function HomePage() {
             </svg>
           </div>
           <h2 className="text-xl font-semibold text-gray-900">
-            Connection Error
+            {t("connectionError")}
           </h2>
           <p className="text-gray-600">{error}</p>
           <button
             onClick={() => window.location.reload()}
             className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
           >
-            Try Again
+            {t("tryAgain")}
           </button>
         </div>
       </div>
@@ -61,7 +63,7 @@ export default function HomePage() {
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="flex flex-col items-center space-y-4">
           <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-          <p className="text-gray-600">Loading TPT Seller App...</p>
+          <p className="text-gray-600">{t("loadingTptApp")}</p>
         </div>
       </div>
     )
@@ -74,7 +76,7 @@ export default function HomePage() {
         <div className="animate-pulse">
           <div className="h-8 w-8 bg-blue-600 rounded-full"></div>
         </div>
-        <p className="text-gray-600">Redirecting...</p>
+        <p className="text-gray-600">{t('redirecting')}</p>
       </div>
     </div>
   )

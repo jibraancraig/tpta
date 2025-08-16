@@ -1,8 +1,10 @@
 "use client"
 
 import { useAuth } from "@/contexts/AuthContext"
+import { useLanguage } from "@/contexts/LanguageContext"
 import { Button } from "@/components/ui/button"
 import { Bell, User } from "lucide-react"
+import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher"
 
 export function Header() {
   const { user, workspace } = useAuth()
@@ -18,6 +20,7 @@ export function Header() {
         </div>
 
         <div className="flex items-center space-x-4">
+          <LanguageSwitcher />
           <Button variant="ghost" size="icon">
             <Bell className="h-5 w-5" />
           </Button>
