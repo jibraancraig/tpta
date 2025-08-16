@@ -7,7 +7,9 @@ const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
 // Validate environment variables
 if (!supabaseUrl || !supabaseAnonKey) {
-  console.warn('Supabase environment variables not found, using fallback values')
+  console.warn(
+    "Supabase environment variables not found, using fallback values"
+  )
 }
 
 // Client-side Supabase client
@@ -20,8 +22,8 @@ export const supabase = createClientComponentClient({
 
 // Server-side Supabase client with service role key
 export const supabaseAdmin = createClient(
-  supabaseUrl,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!,
+  supabaseUrl || "https://mcdgxnptzxdqtzwywoot.supabase.co",
+  process.env.SUPABASE_SERVICE_ROLE_KEY || "",
   {
     auth: {
       autoRefreshToken: false,
