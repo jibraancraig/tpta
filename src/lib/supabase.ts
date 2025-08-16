@@ -2,34 +2,27 @@ import { createClient } from "@supabase/supabase-js"
 import { createClientComponentClient } from "@supabase/auth-helpers-nextjs"
 import type { Product, ProductVersion, AuditLog } from "./types"
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+// Supabase configuration - hardcoded for Vercel deployment
+const supabaseUrl = "https://mcdgxnptzxdqtzwywoot.supabase.co"
+const supabaseAnonKey =
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1jZGd4bnB0enhkcXR6d3l3b290Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTUzMzkyNjEsImV4cCI6MjA3MDkxNTI2MX0.1Vh4XObStmZlvsmtGnSWhSzQduJLg5iXzHoF4"
 
-// Validate environment variables
-if (!supabaseUrl || !supabaseAnonKey) {
-  console.warn(
-    "Supabase environment variables not found, using fallback values"
-  )
-}
-
-console.log('Supabase client config:', {
-  supabaseUrl: supabaseUrl || "https://mcdgxnptzxdqtzwywoot.supabase.co",
+console.log("Supabase client config:", {
+  supabaseUrl,
   hasAnonKey: !!supabaseAnonKey,
-  fallbackUrl: "https://mcdgxnptzxdqtzwywoot.supabase.co"
 })
 
 // Client-side Supabase client
 export const supabase = createClientComponentClient({
-  supabaseUrl: supabaseUrl || "https://mcdgxnptzxdqtzwywoot.supabase.co",
+  supabaseUrl: "https://mcdgxnptzxdqtzwywoot.supabase.co",
   supabaseKey:
-    supabaseAnonKey ||
     "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1jZGd4bnB0enhkcXR6d3l3b290Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTUzMzkyNjEsImV4cCI6MjA3MDkxNTI2MX0.1Vh4XObStmZlvsmtGnSWhSzQduJLg5K2-lS5iXzHoF4",
 })
 
 // Server-side Supabase client with service role key
 export const supabaseAdmin = createClient(
-  supabaseUrl || "https://mcdgxnptzxdqtzwywoot.supabase.co",
-  process.env.SUPABASE_SERVICE_ROLE_KEY || "",
+  "https://mcdgxnptzxdqtzwywoot.supabase.co",
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1jZGd4bnB0enhkcXR6d3l3b290Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc1NTMzOTI2MSwiZXhwIjoyMDcwOTE1MjYxfQ.dAxERwgEYXlZMFzt33_9snEW6_D1oIr8i0yXQa1TAdw",
   {
     auth: {
       autoRefreshToken: false,
