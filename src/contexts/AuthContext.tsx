@@ -31,26 +31,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    console.log("AuthContext: Starting session check...")
     // Get initial session
-    supabase.auth.getSession().then(({ data: { session }, error }) => {
-      if (error) {
-        console.error('Error getting session:', error)
-        setError(error.message)
+    supabase.auth
+      .getSession()
+      .then(({ data: { session }, error }) => {
+        console.log("AuthContext: Session response:", {
+          session: !!session,
+          error,
+        })
+        if (error) {
+          console.error("Error getting session:", error)
+          setError(error.message)
+          setLoading(false)
+          return
+        }
+
+        setSession(session)
+        setUser(session?.user ?? null)
+        if (session?.user) {
+          fetchWorkspace(session.user.id)
+        }
         setLoading(false)
-        return
-      }
-      
-      setSession(session)
-      setUser(session?.user ?? null)
-      if (session?.user) {
-        fetchWorkspace(session.user.id)
-      }
-      setLoading(false)
-    }).catch((error) => {
-      console.error('Failed to get session:', error)
-      setError('Failed to connect to authentication service')
-      setLoading(false)
-    })
+      })
+      .catch((error) => {
+        console.error("Failed to get session:", error)
+        setError("Failed to connect to authentication service")
+        setLoading(false)
+      })
 
     // Listen for auth changes
     const {

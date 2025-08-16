@@ -9,6 +9,9 @@ export default function HomePage() {
   const { user, loading, error } = useAuth()
   const router = useRouter()
 
+  // Debug logging
+  console.log('HomePage render:', { user, loading, error })
+
   useEffect(() => {
     if (!loading) {
       if (user) {

@@ -12,6 +12,12 @@ if (!supabaseUrl || !supabaseAnonKey) {
   )
 }
 
+console.log('Supabase client config:', {
+  supabaseUrl: supabaseUrl || "https://mcdgxnptzxdqtzwywoot.supabase.co",
+  hasAnonKey: !!supabaseAnonKey,
+  fallbackUrl: "https://mcdgxnptzxdqtzwywoot.supabase.co"
+})
+
 // Client-side Supabase client
 export const supabase = createClientComponentClient({
   supabaseUrl: supabaseUrl || "https://mcdgxnptzxdqtzwywoot.supabase.co",
