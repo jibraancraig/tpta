@@ -9,8 +9,6 @@ const nextConfig = {
   },
   // Ensure proper static generation
   trailingSlash: false,
-  // Disable static optimization for dynamic routes
-  dynamicParams: true,
 }
 
 module.exports = nextConfig

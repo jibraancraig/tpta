@@ -2,13 +2,20 @@ import { createClient } from "@supabase/supabase-js"
 import { createClientComponentClient } from "@supabase/auth-helpers-nextjs"
 import type { Product, ProductVersion, AuditLog } from "./types"
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+// Validate environment variables
+if (!supabaseUrl || !supabaseAnonKey) {
+  console.warn('Supabase environment variables not found, using fallback values')
+}
 
 // Client-side Supabase client
 export const supabase = createClientComponentClient({
-  supabaseUrl: supabaseUrl || "",
-  supabaseKey: supabaseAnonKey || "",
+  supabaseUrl: supabaseUrl || "https://mcdgxnptzxdqtzwywoot.supabase.co",
+  supabaseKey:
+    supabaseAnonKey ||
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1jZGd4bnB0enhkcXR6d3l3b290Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTUzMzkyNjEsImV4cCI6MjA3MDkxNTI2MX0.1Vh4XObStmZlvsmtGnSWhSzQduJLg5K2-lS5iXzHoF4",
 })
 
 // Server-side Supabase client with service role key
