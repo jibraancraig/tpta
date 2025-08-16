@@ -7,8 +7,8 @@ const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 
 // Client-side Supabase client
 export const supabase = createClientComponentClient({
-  supabaseUrl,
-  supabaseKey: supabaseAnonKey,
+  supabaseUrl: supabaseUrl || "",
+  supabaseKey: supabaseAnonKey || "",
 })
 
 // Server-side Supabase client with service role key
