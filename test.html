@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TPT App Test - Vanilla JavaScript</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-blue-50 min-h-screen flex items-center justify-center">
+    <div class="text-center">
+      <div class="text-6xl mb-4">🎉</div>
+      <h1 class="text-3xl font-bold text-blue-800 mb-4">
+        Vanilla JavaScript Test Page
+      </h1>
+      <p class="text-lg text-blue-600 mb-6">
+        If you can see this, your setup is working perfectly!
+      </p>
+
+      <div class="bg-white p-6 rounded-lg shadow-lg max-w-md mx-auto">
+        <h2 class="text-xl font-semibold text-gray-800 mb-4">
+          ✅ What's Working:
+        </h2>
+        <ul class="text-left space-y-2 text-gray-600">
+          <li>• HTML rendering</li>
+          <li>• Tailwind CSS styling</li>
+          <li>• JavaScript execution</li>
+          <li>• Basic functionality</li>
+        </ul>
+      </div>
+
+      <div class="mt-6">
+        <a
+          href="index.html"
+          class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors"
+        >
+          Go to Main App
+        </a>
+      </div>
+
+      <div class="mt-8 text-sm text-gray-500">
+        <p>Server running on: <span id="server-info">Checking...</span></p>
+        <p>Current time: <span id="current-time"></span></p>
+      </div>
+    </div>
+
+    <script>
+      // Update time
+      function updateTime() {
+        document.getElementById("current-time").textContent =
+          new Date().toLocaleTimeString()
+      }
+
+      // Check server status
+      async function checkServer() {
+        try {
+          const response = await fetch("http://localhost:8080")
+          if (response.ok) {
+            document.getElementById("server-info").textContent =
+              "http://localhost:8080 ✅"
+          } else {
+            document.getElementById("server-info").textContent =
+              "http://localhost:8080 ❌"
+          }
+        } catch (error) {
+          document.getElementById("server-info").textContent =
+            "Server not running ❌"
+        }
+      }
+
+      // Initialize
+      updateTime()
+      setInterval(updateTime, 1000)
+      checkServer()
+
+      console.log("🧪 Test page loaded successfully!")
+    </script>
+  </body>
+</html>

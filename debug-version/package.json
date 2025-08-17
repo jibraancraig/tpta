@@ -1,0 +1,22 @@
+{
+  "name": "tpt-seller-app-vanilla",
+  "version": "1.0.0",
+  "description": "TPT Seller App - Vanilla JavaScript Version (Working)",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx live-server",
+    "start": "npx live-server"
+  },
+  "keywords": [
+    "tpt",
+    "seller",
+    "dashboard",
+    "vanilla-js",
+    "supabase"
+  ],
+  "author": "TPT Team",
+  "license": "MIT",
+  "devDependencies": {
+    "live-server": "^1.2.2"
+  }
+}

@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TPT Seller App - Vanilla JavaScript Version</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      .loading-spinner {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #3b82f6;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .fade-in {
+        animation: fadeIn 0.5s ease-in;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      .page {
+        display: none;
+      }
+
+      .page.active {
+        display: block;
+      }
+
+      .nav-item.active {
+        background-color: #dbeafe;
+        color: #1d4ed8;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-50">
+    <!-- Loading Screen -->
+    <div
+      id="loadingScreen"
+      class="min-h-screen flex items-center justify-center"
+    >
+      <div class="flex flex-col items-center space-y-4">
+        <div class="loading-spinner"></div>
+        <p class="text-gray-600" data-translate="loading">Loading TPT Seller App...</p>
+      </div>
+    </div>
+
+    <!-- Error Screen -->
+    <div
+      id="errorScreen"
+      class="min-h-screen flex items-center justify-center hidden"
+    >
+      <div class="flex flex-col items-center space-y-4 max-w-md text-center">
+        <div
+          class="h-16 w-16 bg-red-100 rounded-full flex items-center justify-center"
+        >
+          <svg
+            class="h-8 w-8 text-red-600"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"
+            ></path>
+          </svg>
+        </div>
+        <h2 class="text-xl font-semibold text-gray-900" data-translate="connectionError">Connection Error</h2>
+        <p id="errorMessage" class="text-gray-600"></p>
+        <button
+          onclick="retryConnection()"
+          class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+        >
+          <span data-translate="tryAgain">Try Again</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainApp" class="min-h-screen hidden">
+      <!-- Header -->
+      <header class="border-b bg-white px-6 py-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-2xl font-semibold" data-translate="dashboard">Dashboard</h2>
+            <p class="text-sm text-gray-500">
+              <span data-translate="welcome">Welcome back to</span> <span id="workspaceName">TPT Workspace</span>
+            </p>
+          </div>
+
+          <div class="flex items-center space-x-4">
+            <!-- Language Switcher -->
+            <div class="relative">
+              <button
+                onclick="toggleLanguageMenu()"
+                class="flex items-center space-x-2 px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50"
+              >
+                <span>🌍</span>
+                <span id="currentLanguage">English</span>
+                <span>▼</span>
+              </button>
+              <div
+                id="languageMenu"
+                class="absolute right-0 mt-2 w-48 bg-white border border-gray-300 rounded-md shadow-lg hidden z-50"
+              >
+                <button
+                  onclick="setLanguage('en')"
+                  class="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100"
+                >
+                  English
+                </button>
+                <button
+                  onclick="setLanguage('es')"
+                  class="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100"
+                >
+                  Español
+                </button>
+              </div>
+            </div>
+
+            <button class="p-2 text-gray-400 hover:text-gray-600">🔔</button>
+            <div class="flex items-center space-x-2">
+              <div class="text-right">
+                <p id="userEmail" class="text-sm font-medium">
+                  user@example.com
+                </p>
+                <p class="text-xs text-gray-500">Free Plan</p>
+              </div>
+              <div class="relative">
+                <button onclick="toggleUserMenu()" class="p-2 text-gray-400 hover:text-gray-600">👤</button>
+                <div id="userMenu" class="absolute right-0 mt-2 w-48 bg-white border border-gray-300 rounded-md shadow-lg hidden z-50">
+                  <button
+                    onclick="handleLogout()"
+                    class="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100"
+                  >
+                    <span data-translate="logout">Logout</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Sidebar -->
+      <div class="flex">
+        <aside class="w-64 bg-white border-r min-h-screen">
+          <nav class="p-4">
+            <ul class="space-y-2">
+              <li>
+                <a
+                  href="#"
+                  onclick="showPage('dashboard')"
+                  class="nav-item flex items-center space-x-3 px-3 py-2 text-gray-700 bg-blue-50 rounded-md active"
+                  data-page="dashboard"
+                  >📊 <span data-translate="dashboard">Dashboard</span></a
+                >
+              </li>
+              <li>
+                <a
+                  href="#"
+                  onclick="showPage('products')"
+                  class="nav-item flex items-center space-x-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-md"
+                  data-page="products"
+                  >📦 <span data-translate="products">Products</span></a
+                >
+              </li>
+              <li>
+                <a
+                  href="#"
+                  onclick="showPage('analytics')"
+                  class="nav-item flex items-center space-x-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-md"
+                  data-page="analytics"
+                  >📈 <span data-translate="analytics">Analytics</span></a
+                >
+              </li>
+              <li>
+                <a
+                  href="#"
+                  onclick="showPage('seo')"
+                  class="nav-item flex items-center space-x-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-md"
+                  data-page="seo"
+                  >🔍 <span data-translate="seo">SEO</span></a
+                >
+              </li>
+              <li>
+                <a
+                  href="#"
+                  onclick="showPage('social')"
+                  class="nav-item flex items-center space-x-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-md"
+                  data-page="social"
+                  >📱 <span data-translate="social">Social</span></a
+                >
+              </li>
+              <li>
+                <a
+                  href="#"
+                  onclick="showPage('rankings')"
+                  class="nav-item flex items-center space-x-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-md"
+                  data-page="rankings"
+                  >🏆 <span data-translate="rankings">Rankings</span></a
+                >
+              </li>
+              <li>
+                <a
+                  href="#"
+                  onclick="showPage('settings')"
+                  class="nav-item flex items-center space-x-3 px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-md"
+                  data-page="settings"
+                  >⚙️ <span data-translate="settings">Settings</span></a
+                >
+              </li>
+            </ul>
+          </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-6">
+          <!-- Dashboard Page -->
+          <div id="dashboard-page" class="page active">
+            <div
+              class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8"
+            >
+              <div class="bg-white p-6 rounded-lg shadow">
+                <h3 class="text-lg font-semibold text-gray-800" data-translate="totalProducts">
+                  Total Products
+                </h3>
+                <p class="text-3xl font-bold text-blue-600">24</p>
+              </div>
+              <div class="bg-white p-6 rounded-lg shadow">
+                <h3 class="text-lg font-semibold text-gray-800" data-translate="totalSales">Total Sales</h3>
+                <p class="text-3xl font-bold text-green-600">$1,234</p>
+              </div>
+              <div class="bg-white p-6 rounded-lg shadow">
+                <h3 class="text-lg font-semibold text-gray-800" data-translate="monthlyRevenue">
+                  Monthly Revenue
+                </h3>
+                <p class="text-3xl font-bold text-purple-600">$567</p>
+              </div>
+              <div class="bg-white p-6 rounded-lg shadow">
+                <h3 class="text-lg font-semibold text-gray-800" data-translate="activeKeywords">
+                  Active Keywords
+                </h3>
+                <p class="text-3xl font-bold text-orange-600">89</p>
+              </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-lg shadow">
+              <h3 class="text-lg font-semibold text-gray-800 mb-4" data-translate="recentActivity">
+                Recent Activity
+              </h3>
+              <div class="space-y-3">
+                <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded">
+                  <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                  <span class="text-sm text-gray-600"
+                    >New product "Math Worksheets" added</span
+                  >
+                  <span class="text-xs text-gray-400 ml-auto">2 hours ago</span>
+                </div>
+                <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded">
+                  <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
+                  <span class="text-sm text-gray-600"
+                    >SEO score improved for "Science Lab"</span
+                  >
+                  <span class="text-xs text-gray-400 ml-auto">5 hours ago</span>
+                </div>
+                <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded">
+                  <div class="w-2 h-2 bg-yellow-500 rounded-full"></div>
+                  <span class="text-sm text-gray-600"
+                    >New sale: "Reading Comprehension"</span
+                  >
+                  <span class="text-xs text-gray-400 ml-auto">1 day ago</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Products Page -->
+          <div id="products-page" class="page">
+            <div class="bg-white p-6 rounded-lg shadow">
+              <h2 class="text-2xl font-semibold text-gray-800 mb-6" data-translate="products">Products</h2>
+              <div class="space-y-4">
+                <div class="flex items-center justify-between p-4 border rounded-lg">
+                  <div>
+                    <h3 class="font-medium">Math Worksheets Bundle</h3>
+                    <p class="text-sm text-gray-600">Grade 3-5 Mathematics</p>
+                  </div>
+                  <div class="text-right">
+                    <p class="font-medium">$12.99</p>
+                    <p class="text-sm text-green-600">Active</p>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between p-4 border rounded-lg">
+                  <div>
+                    <h3 class="font-medium">Science Lab Experiments</h3>
+                    <p class="text-sm text-gray-600">Middle School Science</p>
+                  </div>
+                  <div class="text-right">
+                    <p class="font-medium">$8.99</p>
+                    <p class="text-sm text-green-600">Active</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Analytics Page -->
+          <div id="analytics-page" class="page">
+            <div class="bg-white p-6 rounded-lg shadow">
+              <h2 class="text-2xl font-semibold text-gray-800 mb-6" data-translate="analytics">Analytics</h2>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 border rounded-lg">
+                  <h3 class="font-medium mb-2">Sales Trend</h3>
+                  <div class="h-32 bg-gray-100 rounded flex items-center justify-center">
+                    <span class="text-gray-500">Chart Placeholder</span>
+                  </div>
+                </div>
+                <div class="p-4 border rounded-lg">
+                  <h3 class="font-medium mb-2">Product Performance</h3>
+                  <div class="h-32 bg-gray-100 rounded flex items-center justify-center">
+                    <span class="text-gray-500">Chart Placeholder</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SEO Page -->
+          <div id="seo-page" class="page">
+            <div class="bg-white p-6 rounded-lg shadow">
+              <h2 class="text-2xl font-semibold text-gray-800 mb-6" data-translate="seo">SEO</h2>
+              <div class="space-y-4">
+                <div class="p-4 border rounded-lg">
+                  <h3 class="font-medium mb-2">SEO Score: 85/100</h3>
+                  <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div class="bg-green-600 h-2.5 rounded-full" style="width: 85%"></div>
+                  </div>
+                </div>
+                <div class="p-4 border rounded-lg">
+                  <h3 class="font-medium mb-2">Keyword Suggestions</h3>
+                  <div class="flex flex-wrap gap-2">
+                    <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">math worksheets</span>
+                    <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">elementary math</span>
+                    <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">grade 3 math</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Social Page -->
+          <div id="social-page" class="page">
+            <div class="bg-white p-6 rounded-lg shadow">
+              <h2 class="text-2xl font-semibold text-gray-800 mb-6" data-translate="social">Social</h2>
+              <div class="space-y-4">
+                <div class="p-4 border rounded-lg">
+                  <h3 class="font-medium mb-2">Social Media Performance</h3>
+                  <div class="grid grid-cols-3 gap-4 text-center">
+                    <div>
+                      <p class="text-2xl font-bold text-blue-600">1.2K</p>
+                      <p class="text-sm text-gray-600">Followers</p>
+                    </div>
+                    <div>
+                      <p class="text-2xl font-bold text-green-600">89</p>
+                      <p class="text-sm text-gray-600">Engagement</p>
+                    </div>
+                    <div>
+                      <p class="text-2xl font-bold text-purple-600">23</p>
+                      <p class="text-sm text-gray-600">Posts</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rankings Page -->
+          <div id="rankings-page" class="page">
+            <div class="bg-white p-6 rounded-lg shadow">
+              <h2 class="text-2xl font-semibold text-gray-800 mb-6" data-translate="rankings">Rankings</h2>
+              <div class="space-y-4">
+                <div class="p-4 border rounded-lg">
+                  <h3 class="font-medium mb-2">Keyword Rankings</h3>
+                  <div class="space-y-2">
+                    <div class="flex justify-between">
+                      <span>math worksheets</span>
+                      <span class="text-green-600">#3</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span>elementary math</span>
+                      <span class="text-blue-600">#7</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span>grade 3 math</span>
+                      <span class="text-yellow-600">#12</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Settings Page -->
+          <div id="settings-page" class="page">
+            <div class="bg-white p-6 rounded-lg shadow">
+              <h2 class="text-2xl font-semibold text-gray-800 mb-6" data-translate="settings">Settings</h2>
+              <div class="space-y-4">
+                <div class="p-4 border rounded-lg">
+                  <h3 class="font-medium mb-2">Account Settings</h3>
+                  <div class="space-y-3">
+                    <div>
+                      <label class="block text-sm font-medium text-gray-700">Email</label>
+                      <input type="email" value="user@example.com" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md" readonly>
+                    </div>
+                    <div>
+                      <label class="block text-sm font-medium text-gray-700">Workspace Name</label>
+                      <input type="text" value="TPT Workspace" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md" readonly>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
